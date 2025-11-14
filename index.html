@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExChangTheworld</title>
+  <style>
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      color: #090000;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {         
+      padding: 20px 40px;
+      background-color: rgba(0,0,0,0.3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      letter-spacing: 2px;
+    }
+
+    nav a {
+      color: #09214f;
+      text-decoration: none;
+      margin-left: 20px;                                                  
+      font-weight: 600;
+      transition: color 0.3s ease;
+    }
+    nav a:hover {
+      color: #291859;
+    }
+    nav button {
+      color:#09214f;
+      text-decoration: none;
+      margin-left: 20px;
+      font-weight: 600;
+      transition :color 0.3s ease;
+    }
+    nav button:hover{
+      color:#09214f
+    }
+  
+
+
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px;
+      text-align: center;
+    }
+
+    main .content {
+      max-width: 600px;
+      background-color: rgba(236, 235, 240, 0.1);
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    main h2 {
+      font-size: 2.8rem;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+    }
+
+    main p {
+      font-size: 1.2rem;
+      line-height: 1.6;
+      margin-bottom: 30px;
+    }
+
+    main a.button {
+      background: #1b1b50;
+      color: #fdfbfb;
+      padding: 12px 28px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      text-decoration: none;
+      box-shadow: 0 6px 12px rgba(254, 254, 254, 0.5);
+      transition: background 0.3s ease;
+    }
+    main a.button:hover {
+      background: #1b1b50;
+    }
+
+    footer {
+      text-align: center;
+      padding: 15px;
+      font-size: 0.9rem;
+      background-color: rgba(0,0,0,0.2);
+      color: #100000;
+    }
+  </style>
+  <link rel="manifest" href="manifest.json">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js')
+      .then(() => console.log('Service Worker registered successfully.'))
+      .catch(error => console.log('Service Worker registration failed:', error));
+  }
+</script>
+
+</head>
+<body>
+
+<header>
+  <h1 data-i18n="site_title">ExChangTheworld</h1>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="log in.html">Login</a>
+    <a href="signup.html">Sign Up</a>
+
+  </nav>
+</header>
+
+<main>
+  <div class="content">
+    <h2>Welcome to our website</h2>
+    <p>Here are website where you can be part of helping deliver items into the hands of those who truly value them.</p>
+    <a href="log in.html" class="button">Login</a><br><br><br>
+    <a href="signup.html" class="button">Sign up</a>
+  </div>
+</main>
+</body>
+</html>

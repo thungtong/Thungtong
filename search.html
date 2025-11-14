@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Search Results</title>
+<style>
+  * {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  body {
+    background-color: #f7d1ff;
+    color: #090000;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background-color: rgba(0,0,0,0.3);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 40px;
+  }
+
+  header h1 {
+    font-size: 1.8rem;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #backBtn {
+    background: #1b1b50;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 15px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  #backBtn:hover {
+    background: #292970;
+  }
+
+  main {
+    flex: 1;
+    padding: 40px;
+  }
+
+  h2 {
+    color: #1b1b50;
+    margin-bottom: 20px;
+  }
+
+  .results-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+  }
+
+  .item-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    transition: transform 0.2s;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .item-card:hover {
+    transform: scale(1.02);
+  }
+
+  .item-card h3 {
+    color: #1b1b50;
+    margin-bottom: 10px;
+  }
+
+  .item-card p {
+    font-size: 1rem;
+    margin-bottom: 5px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 15px;
+    background-color: rgba(0,0,0,0.2);
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ExChangTheworld</h1>
+  <div class="header-right">
+    <button id="backBtn">← Back to Dashboard</button>
+  </div>
+</header>
+
+<main>
+  <h2>Search Results</h2>
+  <div id="results" class="results-container"></div>
+</main>
+
+<footer>© 2025 ExChangTheworld | All rights reserved.</footer>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
+  import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBez4h7QKyo7PxbxX3xSCnHloo00G9u1X0",
+    authDomain: "my-website-project-82b2c.firebaseapp.com",
+    projectId: "my-website-project-82b2c",
+    storageBucket: "my-website-project-82b2c.firebasestorage.app",
+    messagingSenderId: "643605597851",
+    appId: "1:643605597851:web:f5854e27600c01cf36003e",
+    measurementId: "G-J09N9G87N6"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // ดึง query จาก URL
+  const params = new URLSearchParams(window.location.search);
+  const query = params.get("query")?.toLowerCase() || "";
+
+  const resultsDiv = document.getElementById("results");
+
+  async function searchItems() {
+    const snapshot = await getDocs(collection(db, "products"));
+    const allItems = [];
+    snapshot.forEach(doc => allItems.push({id: doc.id, ...doc.data()}));
+
+    // กรอง items ตาม query (name + description)
+    const filtered = allItems.filter(item => 
+      item.name.toLowerCase().includes(query) || 
+      (item.description && item.description.toLowerCase().includes(query))
+    );
+
+    resultsDiv.innerHTML = "";
+
+    if (filtered.length === 0) {
+      resultsDiv.innerHTML = `<p>No results found for "<strong>${query}</strong>".</p>`;
+      return;
+    }
+
+    filtered.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "item-card";
+      card.innerHTML = `
+        <h3>${item.name}</h3>
+        <p>${item.description || "No description available."}</p>
+        <p><strong>Category:</strong> ${item.category || "Uncategorized"}</p>
+        <p><strong>Price:</strong> ${item.price || 0} ฿</p>
+      `;
+      resultsDiv.appendChild(card);
+    });
+  }
+
+  searchItems();
+
+  // ปุ่มกลับไป Dashboard
+  document.getElementById("backBtn").addEventListener("click", () => {
+    window.location.href = "dashboard.html";
+  });
+</script>
+
+</body>
+</html>

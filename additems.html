@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Add Product</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #e6d5ff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  .add-container {
+    background: #fff;
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    width: 450px;
+  }
+
+  h2 {
+    text-align: center;
+    color: #1b1b50;
+    margin-bottom: 25px;
+  }
+
+  input, textarea, select {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+  }
+
+  textarea {
+    resize: none;
+    height: 60px;
+  }
+
+  button {
+    width: 100%;
+    background-color: #4d439c;
+    color: white;
+    padding: 12px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background-color: #29297a;
+  }
+
+  .back-link {
+    display: block;
+    text-align: center;
+    margin-top: 15px;
+    color: #4d439c;
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+  }
+</style>
+</head>
+<body>
+  <div class="add-container">
+    <h2>Add a New Item</h2>
+    <form id="addItemForm">
+      <input type="text" id="itemName" placeholder="Item name" required>
+      <textarea id="itemDesc" placeholder="Item description"></textarea>
+      <input type="number" id="itemPrice" placeholder="Price ($)" required>
+     <input type="file" id="itemImage" accept="image/*" required>
+
+
+      <select id="itemCategory" required>
+        <option value="">Select category</option>
+        <option value="electronics">Electronics</option>
+        <option value="books">Secondhand items</option>
+        <option value="clothing">Reusable items</option>
+        <option value="home">Recyclable items</option>
+      </select>
+
+      <button type="submit">Add Product</button>
+    </form>
+
+    <a href="dashboard.html" class="back-link">⬅ Back to Dashboard</a>
+  </div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
+import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
+import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-storage.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBez4h7QKyo7PxbxX3xSCnHloo00G9u1X0",
+  authDomain: "my-website-project-82b2c.firebaseapp.com",
+  projectId: "my-website-project-82b2c",
+  storageBucket: "my-website-project-82b2c.firebasestorage.app",
+  messagingSenderId: "643605597851",
+  appId: "1:643605597851:web:f5854e27600c01cf36003e"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const storage = getStorage(app);
+const auth = getAuth(app);
+
+let currentUser = null;
+onAuthStateChanged(auth, user => {
+  if(user){
+    currentUser = user;
+  } else {
+    window.location.href = "index.html";
+  }
+});
+
+document.getElementById("addItemForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const name = document.getElementById("itemName").value.trim();
+  const description = document.getElementById("itemDesc").value.trim();
+  const price = parseFloat(document.getElementById("itemPrice").value);
+  const category = document.getElementById("itemCategory").value;
+  const imageFile = document.getElementById("itemImage").files[0];
+  
+const reader = new FileReader();
+
+reader.onload = async function() {
+  const imageData = reader.result; // เป็น Base64
+  await addDoc(collection(db, "products"), {
+    name,
+    description,
+    price,
+    category,
+    imageUrl: imageData,
+    createdAt: serverTimestamp()
+  });
+  alert("Product added!");
+  window.location.href = "dashboard.html";
+};
+
+reader.readAsDataURL(file); // แปลงไฟล์เป็น Base64
+
+
+  if(!name || !price || !category || !imageFile){
+    alert("Please fill all required fields and select an image.");
+    return;
+  }
+
+  try {
+    // Upload image to Firebase Storage
+    const imageRef = ref(storage, `products/${Date.now()}_${imageFile.name}`);
+    await uploadBytes(imageRef, imageFile);
+    const imageUrl = await getDownloadURL(imageRef);
+
+    // Add item to Firestore
+    await addDoc(collection(db,"products"),{
+      name,
+      description,
+      price,
+      category,
+      imageUrl,
+      userId: currentUser.uid,
+      createdAt: serverTimestamp()
+    });
+
+    alert("✅ Product added successfully!");
+    window.location.href = "dashboard.html";
+  } catch(err){
+    console.error(err);
+    alert("Error adding product: " + err.message);
+  }
+});
+</script>
+</body>
+</html>
